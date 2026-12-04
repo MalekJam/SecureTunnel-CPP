@@ -1,0 +1,17 @@
+build/
+out/
+cmake-build-*/
+*.exe
+*.dll
+*.obj
+*.o
+*.a
+*.log
+
+# Sensitive files
+.env
+*.key
+*.pem
+*.pfx
+secrets/
+configs/local/
