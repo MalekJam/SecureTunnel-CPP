@@ -27,3 +27,28 @@ else()
 		-Wpedantic
 	)
 endif()
+
+#Byte Order Testing
+add_executable(
+	byte_order_lab
+	labs/byte_order.cpp
+)
+
+target_link_libraries(
+	byte_order_lab
+	PRIVATE
+	ws2_32
+)
+
+if(MSVC)
+	target_compile_options(
+		byte_order_lab PRIVATE /W4
+	)
+else()
+	target_compile_options(
+		byte_order_lab PRIVATE
+		-Wall
+		-Wextra
+		-Wpedantic
+	)
+endif()
