@@ -1,17 +1,11 @@
 build/
-out/
-cmake-build-*/
-*.exe
-*.dll
-*.obj
-*.o
-*.a
-*.log
-
-# Sensitive files
-.env
+certs/
 *.key
 *.pem
+*.csr
+*.srl
 *.pfx
-secrets/
-configs/local/
+*.pcap*
+*.dll
+*.exe
+__pycache__/

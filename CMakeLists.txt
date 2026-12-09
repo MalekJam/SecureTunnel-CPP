@@ -1,54 +1,28 @@
 cmake_minimum_required(VERSION 3.20)
-
-project(
-	SecureTunnel
-	VERSION 0.1.0
-	LANGUAGES CXX
-)
-
+project(SecureTunnel VERSION 0.2.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
-
-add_executable(
-	securetunnel
-	src/main.cpp
-)
-
-if(MSVC)
-	target_compilte_options(
-		securetunnel PRIVATE /W4
-	)
-else()
-	target_compile_options(
-		securetunnel PRIVATE
-		-Wall
-		-Wextra
-		-Wpedantic
-	)
+find_package(OpenSSL 3.0 REQUIRED)
+add_executable(securetunnel src/main.cpp src/tunnel.cpp)
+target_include_directories(securetunnel PRIVATE include)
+target_link_libraries(securetunnel PRIVATE OpenSSL::SSL OpenSSL::Crypto)
+if(WIN32)
+  target_link_libraries(securetunnel PRIVATE ws2_32)
 endif()
-
-#Byte Order Testing
-add_executable(
-	byte_order_lab
-	labs/byte_order.cpp
-)
-
-target_link_libraries(
-	byte_order_lab
-	PRIVATE
-	ws2_32
-)
-
 if(MSVC)
-	target_compile_options(
-		byte_order_lab PRIVATE /W4
-	)
+  target_compile_options(securetunnel PRIVATE /W4)
 else()
-	target_compile_options(
-		byte_order_lab PRIVATE
-		-Wall
-		-Wextra
-		-Wpedantic
-	)
+  target_compile_options(securetunnel PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+include(CTest)
+if(BUILD_TESTING)
+  add_executable(packet_tests tests/packet_tests.cpp)
+  target_include_directories(packet_tests PRIVATE include)
+  add_test(NAME packet_validation COMMAND packet_tests)
+  find_package(Python3 COMPONENTS Interpreter)
+  if(Python3_FOUND)
+    add_test(NAME dtls_integration COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/integration.py $<TARGET_FILE:securetunnel>)
+    set_tests_properties(dtls_integration PROPERTIES TIMEOUT 70)
+  endif()
 endif()
